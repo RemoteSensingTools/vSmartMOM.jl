@@ -25,6 +25,22 @@ In observation space, the Round 1.2 correction differs from the exact
 Round 1.1 correction by 0.014--0.022 detector standard deviations RMS
 across the O$_2$ A-band channels in the 80 scenes. This is a small but
 nonzero spectral mismatch; it does not establish the retrieval response.
-In the wavelength-resolved diagnostic separated by aerosol and SIF
-scenario, the largest absolute residual in any channel is 0.056 detector
-standard deviations.
+Figure~\ref{fig:round1p2-detector-residual} shows the wavelength-resolved
+residual for each aerosol and SIF combination. The largest absolute
+residual in any channel is 0.056 detector standard deviations.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/round1p2_minus_round1p1_detector_residual.pdf}
+  \caption{Signed difference between the noiseless Round 1.2 observation
+  (clear-sky correction at the true albedo) and the corresponding
+  Round 1.1 observation (exact correction) in the O$_2$ A-band. At each
+  detector channel $j$, the difference $y_{1.2,j}-y_{1.1,j}$ is divided by
+  the original detector noise standard deviation $\sqrt{(S_\epsilon)_{jj}}$.
+  Panels separate the four aerosol and SIF truth combinations; colors
+  distinguish the four surface types. All 80 scenes are represented by
+  16 distinct spectra because the five CO$_2$ columns give identical
+  curves in each surface, aerosol, and SIF combination. This compares
+  the observations supplied to the retrieval, not fitted residuals.}
+  \label{fig:round1p2-detector-residual}
+\end{figure}

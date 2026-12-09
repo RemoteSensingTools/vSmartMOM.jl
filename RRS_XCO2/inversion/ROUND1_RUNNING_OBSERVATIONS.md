@@ -123,12 +123,20 @@ response. No Round 1.2 fits were used in this check. The
 [audited observation release](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/round1_lut_cpu_2026-12-09_142959/round1p2/)
 records the scene-level comparisons.
 
-The [four-panel spectral diagnostic](/home/sanghavi/data/XCO2_RRS_sensitivity/plots/round1p2_detector_residual_2026-12-09_145140/round1p2_minus_round1p1_detector_residual.pdf)
-shows the signed Round 1.2 minus Round 1.1 observation residual in
-detector-noise units, separated by aerosol and SIF truth. The largest
-absolute channel residual across the 80 scenes is about 0.056 detector
-standard deviations. This is an observation-space diagnostic, not a test
-of how the retrieval responds.
+![Round 1.2 minus Round 1.1 observation residual versus wavelength in detector-noise units, in four panels for aerosol and SIF truth.](figures/round1p2_minus_round1p1_detector_residual.png)
+
+**Detector-space comparison.** The figure shows the signed Round 1.2
+minus Round 1.1 noiseless observation divided by the original detector
+noise standard deviation at each wavelength. Round 1.2 uses the clear-sky
+correction at true albedo; Round 1.1 uses the exact scene correction.
+Colors distinguish the four surfaces, and the five CO2 columns have
+identical curves within each surface and aerosol/SIF combination. Thus
+all 80 scenes are represented by 16 distinct curves. The largest absolute
+channel residual is about 0.056 detector standard deviations. These are
+not fitted residuals or retrieved-state errors.
+
+[Vector figure](figures/round1p2_minus_round1p1_detector_residual.pdf) |
+[Plot source, channel data, and provenance](/home/sanghavi/data/XCO2_RRS_sensitivity/plots/round1p2_detector_residual_2026-12-09_145140/)
 
 ## Provenance
 
