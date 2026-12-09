@@ -1,0 +1,102 @@
+# Running observations
+
+## Round 1: exact correction, 2026-12-09 at 14:05 PST
+
+Preliminary snapshot, not a completed campaign or an operational performance
+estimate. Only the uncorrected and exact-correction (Round 1.1) arms are
+represented. The imperfect corrections (1.2 and 1.3) have not run.
+
+### Matched comparison
+
+Both arms use the same elastic forward model, retrieved state, priors,
+diagonal measurement covariance, and noise realization. Round 1.1 alone
+subtracts the true-scene instrument-space Raman discrepancy from its
+observation: `y_corr = y - H[I_Cab + I_RRS - I_Rayl]`. The stored paired
+observations and prior configuration signatures were checked before matching
+fits. No model, prior, constraint, or noise setting was changed for this
+diagnostic.
+
+- Error is retrieved minus synthetic truth. The shift is corrected minus
+  uncorrected for the same scene and member. Improvement means a reduction
+  in absolute error, not just a change in its signed value.
+- Compare SIF radiance at 757 nm, surface pressure at the bottom truth
+  interface, and the actual dry-air-weighted truth column for XCO2.
+- Numeric comparisons use pairs that converged and passed the fit-quality
+  check in both arms. Nonconvergence, fit-quality rejection, solver errors,
+  and missing partners remain distinct outcomes in the fit ledger.
+- Members 1--10 have paired bounded-uniform detector noise. Member 11 is
+  noiseless and is tabulated separately. The pooled noisy medians below are
+  descriptive of the saved pairs; they are not confidence intervals, an
+  equal-scene average, or an estimate for a representative OCO sample.
+
+### Snapshot membership
+
+104 published fit files (53 uncorrected, 51 Round 1.1) all converged and
+passed quality at this checkpoint. They provide 51 matched pairs and two
+uncorrected fits whose partners had not yet been published. Scene IDs in
+this table start with `acos19_`. A published fit dated before
+`2026-12-09T14:05:34-08:00` is in this snapshot.
+
+| Scene suffix | Truth regime | Paired members | Published unpaired |
+| --- | --- | --- | --- |
+| 001, 002, 004, 005 | Aerosol-free, SIF off | 1--11 in each scene | None |
+| 003 | Aerosol-free, SIF off | 1--4 and 11 | Uncorrected 5 |
+| 006 | Aerosol-free, SIF on | None | Uncorrected 11 |
+| 008 | Aerosol-free, SIF on | 11 | None |
+| 018 | Aerosol on, SIF on | 11, matched pilot | None |
+
+The main comparison covers five urban, aerosol-free, SIF-off scenes, all
+with 1000 hPa truth pressure, the same geometry, and different true CO2
+columns. Aerosol-free truth means zero AOD, not that the fitted aerosol
+variables are disabled. The three natural-log AOD and three log-height
+parameters and both signed SIF parameters remain in the fit.
+
+### Noisy SIF-off, aerosol-free pairs
+
+44 pairs. Every arrow is uncorrected to Round 1.1.
+
+| Quantity | Median signed error | Median absolute error | Improved pairs | Median paired shift |
+| --- | ---: | ---: | ---: | ---: |
+| SIF at 757 nm [mW m^-2 sr^-1 nm^-1] | +0.220 to -0.006 | 0.220 to 0.033 | 42/44 | -0.226 |
+| Surface pressure [hPa] | +0.079 to -0.042 | 0.214 to 0.210 | 23/44 | -0.120 |
+| XCO2 [ppm] | -0.098 to -0.041 | 0.1794 to 0.1786 | 27/44 | +0.0576 |
+
+The strongest improvement among these diagnostics is suppression of a
+positive SIF artifact. The pressure offset moves downward, but the noisy
+median absolute pressure error barely changes. The XCO2 shift is small
+relative to the observed spread of errors, not absent: the paired shifts in
+this sample are +0.0568 to +0.0588 ppm.
+
+### Noiseless checks and limits
+
+- In the five clear, SIF-off noiseless pairs, median absolute SIF error
+  falls from 0.2245 to 0.0011 [mW m^-2 sr^-1 nm^-1]; median absolute
+  pressure error from 0.1024 to 0.0182 [hPa]; median absolute XCO2 error
+  from 0.0509 to 0.0165 [ppm]. All five SIF and pressure comparisons improve;
+  four of five XCO2 comparisons improve.
+- The clear, SIF-on noiseless scene 008 also loses most of its positive SIF
+  error (+0.224 to -0.001 [mW m^-2 sr^-1 nm^-1]). The observation so far
+  is not restricted to recovery of an exactly zero SIF truth.
+- The aerosol-on, SIF-on noiseless pilot (018) improves SIF and XCO2, but
+  its absolute pressure error grows from 0.021 to 0.055 [hPa]. One pilot is
+  not evidence of the typical aerosol response.
+- SIF, pressure, and CO2 are fitted together. Their paired shifts do not
+  show that the change in SIF causes the pressure shift, or that the CO2
+  effect is direct or absent. A matched comparison with SIF magnitude fixed
+  to truth in both arms is the planned follow-up, not part of this snapshot.
+- None of the 37 directions was removed from the state or truncated in
+  the optimal-estimation solve. Strong prior constraints, especially the
+  UTLS height and SIF slope priors, still limit what can be attributed to the
+  spectra. This subsection does not infer retrieval uncertainty or
+  independence from the noiseless results.
+
+### Provenance
+
+The checkpoint uses the Round 1 study branch and the existing
+[run manifest](/home/sanghavi/data/XCO2_RRS_sensitivity/new/retrievals_round1/provenance_2026-12-09/round1_run_manifest.json).
+The fit files are in the
+[`uncorrected`](/home/sanghavi/data/XCO2_RRS_sensitivity/new/retrievals_round1/uncorrected)
+and [`round1p1`](/home/sanghavi/data/XCO2_RRS_sensitivity/new/retrievals_round1/round1p1)
+directories. The scene/member table fixes the sample as the batch fills in.
+This observational note does not adopt a scientific change or authorize
+new simulations.
