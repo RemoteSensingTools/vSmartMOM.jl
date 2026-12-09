@@ -22,10 +22,21 @@ For aerosol-on scenes, all three log-AOD prior means and starting states
 are now centered on the component truth at 760 nm. This supersedes the
 previous ACOS/GEOS-inspired means, without changing the baseline
 variances. Aerosol-free truth uses exact zero. Its finite retrieval
-prior and initial state are each the natural log of one tenth of
-the corresponding aerosol-on physical AOD. The baseline variances
-are retained. Log-AOD below -12 is an approximate negligible-loading
-diagnostic, not a Float32 limit or a required convergence criterion.
+prior center and initial state are each the natural log of one
+thousandth of the corresponding aerosol-on physical AOD. The baseline
+variances are retained. This starts the clear retrieval close to its
+zero-AOD truth so that removing an intentionally mismatched aerosol
+column is not the focus of the Raman correction comparison. Log-AOD
+below -12 is a rough negligible-loading diagnostic, not a hard bound,
+Float32 limit, or convergence criterion.
+
+This 2026-12-08 decision supersedes the one-tenth entries in the frozen
+truth manifest. Do not rewrite that manifest: its SHA256 identifies
+synthetic truth and observations. Generate the retrieval-only AOD prior
+file with `build_acos_grid_round1_plan.py --retrieval-aod-priors-from
+SCENE_PLAN OUTPUT` and match its scene-plan hash when configuring fits.
+Use the same prior in each correction arm within a round. No aerosol
+bounds are set by this file.
 
 ## Tropospheric height prior
 
