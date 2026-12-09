@@ -11,6 +11,7 @@ from pathlib import Path
 CATALOG = Path(__file__).resolve().parents[2] / "truth_map" / "scene_components.dat"
 SPECIES = ("sulfate", "organic_carbon", "utls_sulfate")
 XCO2_PPM = (395.0, 397.5, 400.0, 402.5, 405.0)
+CLEAR_AOD_PRIOR_FRACTION = 0.1
 
 
 def read_catalog(raw):
@@ -34,7 +35,8 @@ def make_plan(raw):
     aerosols = {row[0]: row for row in sections["AEROSOL_CASES"]}
     assert len(surfaces) == 4 and all(len(bands) == 3 for bands in surface_coefficients.values())
     assert tuple(species) == SPECIES
-    assert math.isclose(sum(map(float, aerosols["aod760_0p28"][5:8])), 0.28, abs_tol=1e-8)
+    aerosol_on = dict(zip(SPECIES, map(float, aerosols["aod760_0p28"][5:8])))
+    assert math.isclose(sum(aerosol_on.values()), 0.28, abs_tol=1e-8)
 
     scenes = []
     for i, (surface, aerosol, sif, xco2) in enumerate(itertools.product(
@@ -48,13 +50,14 @@ def make_plan(raw):
             "true_xco2_ppm": xco2,
             "true_aod760": aod,
             "log_aod760_prior_mean": {
-                gas: math.log(tau) if tau > 0 else None for gas, tau in aod.items()
+                sp: math.log(tau if tau > 0 else CLEAR_AOD_PRIOR_FRACTION * aerosol_on[sp])
+                for sp, tau in aod.items()
             },
             "true_sif_amplitude_757_mw_m2_sr_nm": 0.5 if sif else 0.0,
         })
     assert len(scenes) == 80 and len({row["scene_id"] for row in scenes}) == 80
     assert sum(row["true_sif_amplitude_757_mw_m2_sr_nm"] > 0 for row in scenes) == 40
-    assert sum(row["log_aod760_prior_mean"]["sulfate"] is not None for row in scenes) == 40
+    assert sum(row["true_aod760"]["sulfate"] == 0 for row in scenes) == 40
 
     return {
         "schema": "rrs-xco2-acos-grid-round1-plan-v1",
@@ -78,6 +81,7 @@ def make_plan(raw):
             for name, row in species.items()
         },
         "log_aod760_prior_variance": dict(zip(SPECIES, (0.25, 0.25, 3.24))),
+        "aerosol_free_aod_prior_fraction_of_aerosol_on": CLEAR_AOD_PRIOR_FRACTION,
         "surface_legendre_coefficients": surface_coefficients,
         "scenes": scenes,
     }

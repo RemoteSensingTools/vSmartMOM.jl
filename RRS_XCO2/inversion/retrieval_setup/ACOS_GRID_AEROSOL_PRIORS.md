@@ -21,8 +21,11 @@ truth. Use the same AOD and height truth inputs in all three rounds.
 For aerosol-on scenes, all three log-AOD prior means and starting states
 are now centered on the component truth at 760 nm. This supersedes the
 previous ACOS/GEOS-inspired means, without changing the baseline
-variances. Aerosol-free truth uses exact zero, but its retrieval prior
-remains TBD because log(0) is undefined.
+variances. Aerosol-free truth uses exact zero. Its finite retrieval
+prior and initial state are each the natural log of one tenth of
+the corresponding aerosol-on physical AOD. The baseline variances
+are retained. Log-AOD below -12 is an approximate negligible-loading
+diagnostic, not a Float32 limit or a required convergence criterion.
 
 ## Tropospheric height prior
 

@@ -16,9 +16,10 @@ Lnu(nu) = (757^2 / 1e7) * A757 * (nu_ref / nu) * (1 + gamma * (nu - nu_ref))
 ```
 
 The SIF-on truth and prior mean are both `A757 = 0.5` in the units above.
-For isotropic upwelling radiance the unweighted solid-angle integral at
-757 nm is `(2*pi sr)*A757 = pi` [mW m^-2 nm^-1]; this is not the
-cosine-weighted flux. For SIF-off truth and its amplitude prior mean use
+For isotropic upwelling radiance the hemispheric flux at 757 nm is
+`(pi sr)*A757 = pi/2` [mW m^-2 nm^-1], including the cosine projection.
+Use `pi*Lnu` as the prescribed surface source in the solver.
+For SIF-off truth and its amplitude prior mean use
 zero. At the SIF-on truth the local energy-radiance slopes at 757 nm are
 `dL_lambda/dlambda = -0.01636597` [mW m^-2 sr^-1 nm^-2] and
 `dL_nu/dnu = 4.940542e-5` [mW m^-2 sr^-1 (cm^-1)^-2].
