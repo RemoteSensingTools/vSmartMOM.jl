@@ -115,8 +115,9 @@ def run_worker(plan_path, slot):
     require(host == socket.gethostname().split(".")[0], f"{slot} is assigned to {host}")
     blocks = [s for job in plan["slots"].values() for s in job["scenes"]]
     require(len(blocks) == len(set(blocks)), "dispatch lists overlap")
-    require(hashlib.sha256(Path(plan["provenance_path"]).read_bytes()).hexdigest() == plan["provenance_sha256"],
-            "run provenance changed")
+    provenance_bytes = Path(plan["provenance_path"]).read_bytes()
+    require(hashlib.sha256(provenance_bytes).hexdigest() == plan["provenance_sha256"], "run provenance changed")
+    provenance = json.loads(provenance_bytes)
     repo = Path(plan["worktree"])
     root = Path(plan["root"])
     subprocess.run(
@@ -139,6 +140,19 @@ def run_worker(plan_path, slot):
         CUDA_VISIBLE_DEVICES=gpu, CUDA_DEVICE="0", JULIA_PKG_PRECOMPILE_AUTO="0",
         JULIA_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
     )
+    for key in ("scene_plan", "aod_prior", "co2_prior", "julia_project", "julia_manifest",
+                "stokes_coefficients", "parameter_yaml"):
+        saved = provenance["inputs"][key]
+        require(hashlib.sha256(Path(saved["path"]).read_bytes()).hexdigest() == saved["sha256"],
+                f"archived input no longer matches: {key}")
+    env["ROUND1_ANALYZER"] = provenance["inputs"]["stokes_coefficients"]["path"]
+    for key, saved in provenance["external_inputs_fingerprinted_after_launch"].items():
+        path = Path(saved["path"])
+        stat = path.stat()
+        mtime = datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat()
+        require(stat.st_size == saved["bytes"] and mtime == saved["mtime_utc"],
+                f"external input size or mtime changed: {key}")
+        env["SOLAR_OUT" if key == "solar_transmission" else key.upper()] = str(path)
     julia = Path.home() / ".julia/juliaup/julia-1.12.5+0.x64.linux.gnu/bin/julia"
     scenes = plan["slots"][slot]["scenes"]
     ids = [str(int(s.split("_")[-1])) for s in scenes]
