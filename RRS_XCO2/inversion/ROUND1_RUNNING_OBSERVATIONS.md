@@ -67,19 +67,35 @@ median absolute pressure error barely changes. The XCO2 shift is small
 relative to the observed spread of errors, not absent: the paired shifts in
 this sample are +0.0568 to +0.0588 ppm.
 
+All 44 uncorrected fits overestimate SIF and underestimate surface albedo
+throughout the modeled O2 A-band. The median signed band-mean albedo error
+is -0.000607 before correction and +0.0000159 in Round 1.1. After correction,
+20 of 44 fits still underestimate the band mean, and 12 of 44 underestimate
+albedo throughout the band. Here the band mean is the Legendre constant
+coefficient $P_0$, which is the uniform mean in wavenumber. The
+whole-band test evaluates the quadratic albedo error at both band edges
+and at its stationary point when that point lies inside the band. The
+co-occurrence of positive SIF and negative albedo errors does not establish
+that one causes the other.
+
 ### Noiseless checks and limits
 
 - In the five clear, SIF-off noiseless pairs, median absolute SIF error
   falls from 0.2245 to 0.0011 [mW m^-2 sr^-1 nm^-1]; median absolute
   pressure error from 0.1024 to 0.0182 [hPa]; median absolute XCO2 error
   from 0.0509 to 0.0165 [ppm]. All five SIF and pressure comparisons improve;
-  four of five XCO2 comparisons improve.
+  four of five XCO2 comparisons improve. All five uncorrected fits also
+  underestimate albedo throughout the band; none does after correction.
 - The clear, SIF-on noiseless scene 008 also loses most of its positive SIF
   error (+0.224 to -0.001 [mW m^-2 sr^-1 nm^-1]). The observation so far
-  is not restricted to recovery of an exactly zero SIF truth.
+  is not restricted to recovery of an exactly zero SIF truth. This scene
+  also underestimates albedo throughout the band before correction but
+  not after it.
 - The aerosol-on, SIF-on noiseless pilot (018) improves SIF and XCO2, but
-  its absolute pressure error grows from 0.021 to 0.055 [hPa]. One pilot is
-  not evidence of the typical aerosol response.
+  its absolute pressure error grows from 0.021 to 0.055 [hPa]. Despite
+  positive uncorrected SIF error, it has a slightly positive uncorrected
+  band-mean albedo error. One pilot is not evidence of the typical aerosol
+  response.
 - SIF, pressure, and CO2 are fitted together. Their paired shifts do not
   show that the change in SIF causes the pressure shift, or that the CO2
   effect is direct or absent. A matched comparison with SIF magnitude fixed
@@ -107,10 +123,12 @@ response. No Round 1.2 fits were used in this check. The
 [audited observation release](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/round1_lut_cpu_2026-12-09_142959/round1p2/)
 records the scene-level comparisons.
 
-**Figure pending:** show the signed Round 1.2 minus Round 1.1 observation
-residual versus wavelength in detector-noise units and distinguish
-the aerosol and SIF truth cases. Qualify this RMS range with the plotted
-spectral structure before drawing conclusions about retrievals.
+The [four-panel spectral diagnostic](/home/sanghavi/data/XCO2_RRS_sensitivity/plots/round1p2_detector_residual_2026-12-09_145140/round1p2_minus_round1p1_detector_residual.pdf)
+shows the signed Round 1.2 minus Round 1.1 observation residual in
+detector-noise units, separated by aerosol and SIF truth. The largest
+absolute channel residual across the 80 scenes is about 0.056 detector
+standard deviations. This is an observation-space diagnostic, not a test
+of how the retrieval responds.
 
 ## Provenance
 
