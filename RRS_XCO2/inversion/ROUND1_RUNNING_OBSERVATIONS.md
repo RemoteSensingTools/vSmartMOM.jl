@@ -90,9 +90,31 @@ this sample are +0.0568 to +0.0588 ppm.
   spectra. This subsection does not infer retrieval uncertainty or
   independence from the noiseless results.
 
-### Provenance
+## Round 1.2: observation-space check, 2026-12-09
 
-The checkpoint uses the Round 1 study branch and the existing
+Across all 80 truth scenes, the audited Round 1.2 candidate leaves
+**0.014--0.022 detector standard deviations RMS** relative to the exact
+Round 1.1 correction. This is the per-scene RMS over the 934 O2 A-band
+detector channels of the difference between the two detector-space
+corrections, divided channel by channel by the original detector noise
+standard deviation. It uses the same instrument grid and diagonal detector
+variances as the retrieval. The unrounded scene extrema are approximately
+0.01369 and 0.02193.
+
+This confirms a small but nonzero observation mismatch. It does not
+establish the magnitude, sign, or significance of any retrieved-state
+response. No Round 1.2 fits were used in this check. The
+[audited observation release](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/round1_lut_cpu_2026-12-09_142959/round1p2/)
+records the scene-level comparisons.
+
+**Figure pending:** show the signed Round 1.2 minus Round 1.1 observation
+residual versus wavelength in detector-noise units and distinguish
+the aerosol and SIF truth cases. Qualify this RMS range with the plotted
+spectral structure before drawing conclusions about retrievals.
+
+## Provenance
+
+The 14:05 retrieval checkpoint uses the Round 1 study branch and the existing
 [run manifest](/home/sanghavi/data/XCO2_RRS_sensitivity/new/retrievals_round1/provenance_2026-12-09/round1_run_manifest.json).
 The fit files are in the
 [`uncorrected`](/home/sanghavi/data/XCO2_RRS_sensitivity/new/retrievals_round1/uncorrected)
