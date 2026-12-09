@@ -108,7 +108,7 @@ def make_plan(root, provenance_path, plan_path):
                       ("planned_fits", "reusable_fits", "complete_scenes", "slots")}, indent=2))
 
 
-def run_worker(plan_path, slot):
+def run_worker(plan_path, slot, pkgimages, dispatcher_revision):
     plan = read_json(plan_path)
     require(plan["schema"] == "acos19-round1-dispatch-v1", "wrong plan schema")
     host, gpu = slot.split("-gpu")
@@ -125,8 +125,13 @@ def run_worker(plan_path, slot):
          "--", "src", "ext", "Project.toml", "RRS_XCO2",
          ":(exclude,top)RRS_XCO2/inversion/dispatch_acos_round1_shards.py"], check=True,
     )
+    launcher_revision = dispatcher_revision or plan["dispatcher_revision"]
     subprocess.run(
-        ["git", "-C", str(repo), "diff", "--quiet", plan["dispatcher_revision"],
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", plan["dispatcher_revision"],
+         launcher_revision], check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "diff", "--quiet", launcher_revision,
          "--", "RRS_XCO2/inversion/dispatch_acos_round1_shards.py"], check=True,
     )
     env = os.environ.copy()
@@ -140,6 +145,13 @@ def run_worker(plan_path, slot):
         CUDA_VISIBLE_DEVICES=gpu, CUDA_DEVICE="0", JULIA_PKG_PRECOMPILE_AUTO="0",
         JULIA_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
     )
+    compiled_modules = "existing"
+    if pkgimages == "no":
+        private_depot = Path(env.get("JULIA_DEPOT_PATH", "").split(":")[0])
+        require(private_depot.is_absolute() and private_depot.parent == Path("/tmp")
+                and private_depot.name.startswith("rrs-round1-") and private_depot.is_dir(),
+                "disabling package images requires an isolated Round 1 CUDA depot")
+        compiled_modules = "yes"
     for key in ("scene_plan", "aod_prior", "co2_prior", "julia_project", "julia_manifest",
                 "stokes_coefficients", "parameter_yaml"):
         saved = provenance["inputs"][key]
@@ -158,9 +170,11 @@ def run_worker(plan_path, slot):
     ids = [str(int(s.split("_")[-1])) for s in scenes]
     require(ids, f"empty shard {slot}")
     print(f"{datetime.now(timezone.utc).isoformat()} {slot}: {', '.join(scenes)}", flush=True)
+    print(f"Dispatcher {launcher_revision}; compiled modules: {compiled_modules}; package images: {pkgimages}",
+          flush=True)
     os.execvpe("flock", [
         "flock", "-n", f"/tmp/{env['USER']}-acos-round1-gpu{gpu}.lock",
-        str(julia), "--startup-file=no", "--compiled-modules=existing", "--pkgimages=existing",
+        str(julia), "--startup-file=no", f"--compiled-modules={compiled_modules}", f"--pkgimages={pkgimages}",
         f"--project={root / 'env'}", str(repo / DRIVER), "fit", *ids,
     ], env)
 
@@ -175,11 +189,13 @@ def main():
     run = modes.add_parser("run")
     run.add_argument("plan", type=Path)
     run.add_argument("slot", choices=SLOTS)
+    run.add_argument("--pkgimages", choices=("existing", "no"), default="existing")
+    run.add_argument("--dispatcher-revision", help="allow an explicitly recorded launcher-only revision")
     args = parser.parse_args()
     if args.action == "plan":
         make_plan(args.root, args.provenance, args.output)
     else:
-        run_worker(args.plan, args.slot)
+        run_worker(args.plan, args.slot, args.pkgimages, args.dispatcher_revision)
 
 
 if __name__ == "__main__":
