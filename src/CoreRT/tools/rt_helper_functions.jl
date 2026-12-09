@@ -254,24 +254,39 @@ solar F₀ is copied into `RS_type.F₀`, while surface emission enters through
 `SurfaceSIF` dispatch."""
 make_added_layer(RS_type::Union{RRS, VS_0to1_plus, VS_1to0_plus}, FT, arr_type, dims, nSpec;
                  prepared_sources::AbstractSource = NoSource(),
-                 external_solar::Bool=false, nStokes::Int=1)  = AddedLayerRS(
+                 external_solar::Bool=false, nStokes::Int=1,
+                 share_zero_inelastic::Bool=false) = _make_added_layer_rs(
+                    RS_type, FT, arr_type, dims, nSpec, external_solar, nStokes,
+                    share_zero_inelastic)
+
+function _make_added_layer_rs(RS_type, FT, arr_type, dims, nSpec,
+                              external_solar, nStokes, share_zero_inelastic)
+    ie_matrix() = default_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman)
+    ie_source() = default_J_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman)
+    if share_zero_inelastic
+        # Lambertian surface interaction only reads these zero Raman fields.
+        mat, src = ie_matrix(), ie_source()
+        mats = (mat, mat, mat, mat)
+        srcs = (src, src)
+    else
+        mats = ntuple(_ -> ie_matrix(), 4)
+        srcs = ntuple(_ -> ie_source(), 2)
+    end
+    return AddedLayerRS(
                                                 default_matrix(FT, arr_type, dims, nSpec), 
                                                 default_matrix(FT, arr_type, dims, nSpec), 
                                                 default_matrix(FT, arr_type, dims, nSpec),
                                                 default_matrix(FT, arr_type, dims, nSpec),
                                                 default_J_matrix(FT, arr_type, dims, nSpec),
                                                 default_J_matrix(FT, arr_type, dims, nSpec),
-                                                default_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman), 
-                                                default_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman), 
-                                                default_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman),
-                                                default_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman),
-                                                default_J_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman),
-                                                default_J_matrix_ie(FT, arr_type, dims, nSpec, RS_type.n_Raman),
+                                                mats...,
+                                                srcs...,
                                                 external_solar ? default_solar_columns(
                                                     FT, arr_type, dims, nStokes, nSpec) : nothing,
                                                 external_solar ? default_raman_solar_columns(
                                                     FT, arr_type, dims, nStokes, nSpec, RS_type.n_Raman) : nothing
                                                 )
+end
                                                          
 
 """Construct a `CompositeLayer` with zero-initialized R, T, J₀ for elastic RT.

@@ -298,6 +298,7 @@ _interaction_workspace(::AbstractRamanType, composite_layer, added_layer, arch) 
 # to-end @ nSpec=10000). The CUDA extension overrides the GPU method to fall back to
 # staged ONLY when the non-staged footprint would not fit the device's free memory.
 _use_staged_interaction(arch, composite_layer) = false
+const _SHARE_LAMBERTIAN_RRS_SURFACE_ZEROS = Ref(true)
 
 # The kernels still read the solar irradiance from the legacy `RS_type.F₀`
 # carrier, which the drivers overwrite with the resolved F₀. The solar F₀ of a
@@ -613,11 +614,21 @@ function _rt_run_column(RS_type::AbstractRamanType, model, iBand;
     # Just for now, only use noRS here. The surface added-layer needs the
     # same per-source slots so per-source j₀⁻ injection works at the surface
     # (Phase A.2c will wire surface-emission contributions here).
-    @timeit "Creating layers" added_layer_surface =
+    share_surface_zeros = _SHARE_LAMBERTIAN_RRS_SURFACE_ZEROS[] &&
+        toa_only && RS_type isa RRS &&
+        brdf isa Union{LambertianSurfaceScalar,LambertianSurfaceSpectrum,
+                       LambertianSurfaceLegendre,LambertianSurfaceSpline}
+    @timeit "Creating layers" added_layer_surface = if share_surface_zeros
+        make_added_layer(RS_type, FT, arr_type, dims, nSpec;
+                         prepared_sources=prepared_sources,
+                         external_solar=quad_points.external_solar,
+                         nStokes=pol_type.n, share_zero_inelastic=true)
+    else
         make_added_layer(RS_type, FT, arr_type, dims, nSpec;
                          prepared_sources=prepared_sources,
                          external_solar=quad_points.external_solar,
                          nStokes=pol_type.n)
+    end
     @timeit "Creating layers" composite_layer     =
         make_composite_layer(RS_type, FT, arr_type, dims, nSpec;
                              prepared_sources=prepared_sources)

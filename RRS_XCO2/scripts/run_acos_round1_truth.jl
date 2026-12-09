@@ -157,6 +157,31 @@ function verify_surface_source(state)
     @info "Transparent-atmosphere SIF radiance verified" central_Lnu=stokes[1,2]
 end
 
+function verify_surface_storage(state, band, solar_T)
+    # This small diagnostic grid is not part of any output spectrum.
+    nu = band[800:1300]
+    model = build_o2(state, band, nu)
+    F0, src = round1_sources(nu, state.sif_amplitude, solar_T)
+    flag = CoreRT._SHARE_LAMBERTIAN_RRS_SURFACE_ZEROS
+    was = flag[]
+    function solve(share)
+        flag[] = share
+        r = CoreRT.rt_run_toa(make_rrs(model,F0), model; i_band=1, sources=src)
+        return (toa3(r.elastic), toa3(r.inelastic))
+    end
+    try
+        baseline = solve(false)
+        CUDA.synchronize(); GC.gc(); CUDA.reclaim()
+        shared = solve(true)
+        @assert all(isfinite, baseline[1]) && all(isfinite, baseline[2])
+        @assert all(isapprox.(baseline, shared; rtol=1e-6, atol=1e-7))
+        @info "Shared zero-buffer equivalence verified" elastic_max_error=maximum(abs, baseline[1] - shared[1]) inelastic_max_error=maximum(abs, baseline[2] - shared[2])
+    finally
+        flag[] = was
+    end
+    return nothing
+end
+
 function round1_o2(state, band, solar_T)
     result = (rayleigh=zeros(FT, 3, length(band)), cabannes=zeros(FT, 3, length(band)),
               rrs=zeros(FT, 3, length(band)))
@@ -291,6 +316,8 @@ function main_round1()
     solar_T = solar_interpolator()
     coeff = read_representative_coefficients(ANALYZER)
     get(ENV, "ROUND1_CHECK_SIF", "0") == "1" && verify_surface_source(input.states[1])
+    get(ENV, "ROUND1_CHECK_STORAGE", "0") == "1" &&
+        verify_surface_storage(input.states[18], grids[1], solar_T)
     o2_cache = Dict()
     co2_cache = Dict()
     for id in args

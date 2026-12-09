@@ -14,6 +14,7 @@ run_gpu() {
         env -u LD_LIBRARY_PATH -u CUDA_HOME CUDA_VISIBLE_DEVICES="$gpu" CUDA_DEVICE=0 \
         JULIA_NUM_THREADS=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
         ROUND1_CHECK_SIF="$([[ "$label" == pilot-clear ]] && printf 1 || printf 0)" \
+        ROUND1_CHECK_STORAGE="$([[ "$label" == pilot-aerosol ]] && printf 1 || printf 0)" \
         julia --startup-file=no --project="$out/env" "$script" "$@" \
         >> "$logdir/$label.log" 2>&1
 }
