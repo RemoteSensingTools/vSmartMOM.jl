@@ -106,6 +106,56 @@ that one causes the other.
   spectra. This subsection does not infer retrieval uncertainty or
   independence from the noiseless results.
 
+## Round 1: aerosol-on urban follow-up, 2026-12-09 at 15:12 PST
+
+This later snapshot uses 13 matched passing pairs at total AOD$_{760}=0.28$.
+Scenes 012 and 013 contributed six and four noisy pairs, respectively,
+and one noiseless pair each, all with SIF off. Scene 018 contributed the
+one noiseless SIF-on pair. No matched noisy SIF-on pairs were available.
+Each noisy pair uses the same detector noise realization in both arms.
+This is a descriptive comparison of the available pairs, not an average
+over all scenes or a test of how the effects change with aerosol loading.
+
+| SIF truth and noise | Pairs | Median SIF error at 757 nm [mW m^-2 sr^-1 nm^-1] | Median band-mean albedo error | Median CO2 profile RMSE [ppm] |
+| --- | ---: | ---: | ---: | ---: |
+| Off, noisy | 10 | +0.117 to -0.017 | +0.000050 to +0.000147 | 1.234 to 1.051 |
+| Off, noiseless | 2 | +0.123 to -0.0114 | -0.000001 to +0.000111 | 0.507 to 0.304 |
+| On, noiseless | 1 | +0.123 to -0.0107 | +0.000003 to +0.000111 | 0.335 to 0.108 |
+
+Arrows are uncorrected to exact correction (Round 1.1). Signed errors
+are retrieved minus truth. The profile metric is the RMSE of the 19 CO2
+layer mixing ratios weighted by the archived truth dry-air fractions, not
+the absolute error in column-averaged XCO2. The profile metric improved
+in all three noiseless pairs and eight of ten noisy pairs. The absolute
+column error improved in nine of ten noisy pairs.
+
+All 13 uncorrected fits overestimated SIF, but none of the three
+noiseless fits and only five of ten noisy fits underestimated albedo
+throughout the band. After correction, the albedo is above truth
+throughout the band in all three noiseless pairs and five of ten noisy
+pairs. Seven noisy SIF-off fits retrieve negative SIF, and five of those
+also overestimate the band-mean albedo. In the SIF-on pilot the retrieval
+changes from 0.623 to 0.489 [mW m^-2 sr^-1 nm^-1] against a truth of 0.500:
+the error is negative, but the retrieved SIF is still positive. Negative
+SIF also occurs in clear-sky fits, and the corrected noiseless observations
+match the archived Rayleigh spectra exactly in all three aerosol-on scenes.
+The sign reversal does not imply over-subtraction of Raman in the
+observation or establish that one retrieved parameter drives another.
+
+The organic-carbon log-median height is less well constrained than the
+tropospheric sulfate height despite equal prior widths in log height.
+Its detector-noise-weighted height Jacobian has roughly half the norm
+for equal changes in log height. In the corrected noiseless fits, the
+local posterior log-height standard deviation is about three times
+larger, and the posterior correlation with its own log-AOD is about
+-0.86. This points to ambiguity between height and loading, not a known
+retrieval error bar across scenes. For the three noiseless fits, the
+median retrieved organic-carbon height increased from 1.87 to 1.99 km,
+closer to the 2.11 km truth. The more tightly constrained UTLS sulfate
+height is not a useful reference for comparing data sensitivity.
+
+[Snapshot, pair inventory, and diagnostic script](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/aerosol_urban_pairs_2026-12-09_151219/)
+
 ## Round 1.2: observation-space check, 2026-12-09
 
 Across all 80 truth scenes, the audited Round 1.2 candidate leaves
