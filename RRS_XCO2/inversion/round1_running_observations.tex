@@ -1,64 +1,71 @@
 \subsection{Running observations}
 \label{sec:running-observations}
-In a preliminary snapshot of 44 noisy matched pairs from five
-aerosol-free, SIF-off urban scenes, exact Raman correction (Round 1.1)
-largely removed a positive SIF artifact. The median absolute radiance
-error at 757\,nm fell from 0.220 to 0.033
-[$\mathrm{mW\,m^{-2}\,sr^{-1}\,nm^{-1}}$]. In all 44 uncorrected fits,
-positive SIF error coincided with underestimated surface albedo throughout
-the modeled O$_2$ A-band. The median error in band-mean albedo ($P_0$) was
-$-6.07\times10^{-4}$ before correction and $+1.59\times10^{-5}$ after it.
-Correction shifted retrieved surface pressure down by about 0.12\,hPa
-and $X_{\mathrm{CO_2}}$ up by
-about 0.058\,ppm, but had little effect on the median absolute error of
-either quantity in the noisy pairs. The matched fits do not establish
-whether the pressure shift is mediated by SIF or whether the CO$_2$ shift
-is a direct response to the spectral correction.
+\paragraph{Round 1.1 versus uncorrected.}
+The 10 December 2026 checkpoint (10:55 Pacific time) contains 683 noisy
+matched pairs and 70 noiseless controls across 70 scenes; 68 scenes have
+all 11 pairs. No published fit failed convergence or quality checks,
+and one passing uncorrected fit was still unmatched. Table~\ref{tab:round1-checkpoint}
+reports the available pairs, with unequal coverage by surface (200 urban,
+200 rural, 191 desert, and 92 forest noisy pairs). We do not interpret
+those pooled medians as an equal-scene average.
 
-The first clear, SIF-on noiseless pair also shows a reduced SIF error.
-In a later aerosol-on urban snapshot (AOD$_{760}=0.28$), all 13
-uncorrected fits overestimated SIF, but albedo was not consistently too
-low. After exact correction all three noiseless fits underestimated SIF
-and overestimated albedo throughout the A-band. In the SIF-on pilot,
-the corrected SIF remained positive and the surface pressure error
-increased despite the improvement in column CO$_2$. In the ten
-noisy SIF-off pairs, seven corrected fits retrieved negative SIF and five
-overestimated albedo across the band. No noisy SIF-on pairs were available
-at that checkpoint.
-The corrected observations match the archived Rayleigh spectra, so a
-negative retrieval error does not imply over-subtraction of Raman.
+\begin{table}[t]
+\caption{Preliminary Round 1 retrieval errors (uncorrected to exact
+correction). Values are medians of absolute errors, except for the CO$_2$
+profile row, which gives the median 19-layer dry-air-weighted RMSE.
+Noisy and noiseless members are summarized separately.}
+\label{tab:round1-checkpoint}
+\centering
+\small
+\begin{tabular}{lcc}
+\tophline
+Quantity & Noisy (683) & Noiseless (70)\\
+\middlehline
+SIF at 757\,nm [$\mathrm{mW\,m^{-2}\,sr^{-1}\,nm^{-1}}$] & 0.201 to 0.040 & 0.223 to 0.0049\\
+A-band mean albedo [$10^{-3}$] & 0.640 to 0.176 & 0.617 to 0.011\\
+Surface pressure [hPa] & 0.199 to 0.189 & 0.061 to 0.035\\
+Column $X_{\mathrm{CO_2}}$ [ppm] & 0.174 to 0.154 & 0.075 to 0.019\\
+CO$_2$ profile RMSE [ppm] & 1.041 to 1.014 & 0.536 to 0.454\\
+\bottomhline
+\end{tabular}
+\end{table}
 
-The dry-air-weighted CO$_2$ profile RMSE fell in all three noiseless
-pairs and eight of ten noisy pairs. The median noisy profile RMSE fell
-from 1.23 to 1.05\,ppm; absolute column error improved in nine of ten.
-The organic-carbon median height was less well constrained than that
-of sulfate: its log-height Jacobian had about half the detector-noise-
-weighted norm, and its local posterior log-height was strongly
-anticorrelated with its log-AOD ($r \simeq -0.86$ in the corrected noiseless
-fits).
+Every uncorrected retrieval in this matched sample overestimated SIF;
+exact correction reduced absolute SIF error in 635 of 683 noisy pairs
+and all 70 noiseless pairs. The albedo response depends on the aerosol
+condition: absolute A-band mean albedo error fell in 350 of 352 clear
+noisy pairs, but only 127 of 331 aerosol-on pairs. It increased in all
+34 available noiseless aerosol-on pairs. The exact corrected
+observations match the archived Rayleigh spectra, so this behavior
+does not indicate over-subtraction of the Raman term.
 
-Two aerosol-on, SIF-on urban scenes (395 and 397.5\,ppm true
-$X_{\mathrm{CO_2}}$) subsequently yielded ten noisy pairs each.
-Correction lowered retrieved SIF and raised band-mean albedo in all 20
-pairs, but median albedo remained below truth in both scenes. The combination
-of SIF below truth and albedo above truth throughout the band occurred in
-both noiseless controls, but only in four of ten and one of ten noisy pairs,
-respectively. The dry-air-weighted CO$_2$ profile RMSE improved in nine of
-ten and seven of ten noisy pairs, respectively. These are preliminary
-comparisons for two scenes, not ensemble-wide estimates.
+Pressure and column CO$_2$ shifts depend on the surface and aerosol
+condition. For example, in the earlier clear, SIF-off urban and rural
+comparison the median pressure shifts were $-0.120$ and $+0.031$\,hPa,
+while column $X_{\mathrm{CO_2}}$ shifted by $+0.057$ and $-0.014$\,ppm,
+respectively. These surfaces differ in spectral shape as well as
+A-band brightness. Among aerosol-on noisy pairs, correction lowered
+column $X_{\mathrm{CO_2}}$ in all 331 cases (median paired shift
+$-0.075$\,ppm), with a smaller absolute column error in 217. Profile
+RMSE fell in 209 of those 331 pairs, compared with 164 of 352 clear pairs.
+The paired shifts alone do not identify a causal relation between state
+parameters. In the early aerosol-on urban cases, the local posterior
+correlation of organic-carbon log-height with its own log-AOD
+($r\simeq -0.86$ in the corrected noiseless fits) indicates difficulty
+separating loading from height.
 
-For aerosol-free, SIF-off scenes at the three available common true
-$X_{\mathrm{CO_2}}$ values, the rural surface showed a larger positive
-uncorrected SIF bias than the urban surface in the noiseless controls.
-The pressure and column CO$_2$ shifts also reversed between surfaces in
-both the noiseless controls and all 24 noisy pairs per surface.
-The median paired shifts were $-0.120$ and $+0.031$\,hPa for pressure and
-$+0.057$ and $-0.014$\,ppm for $X_{\mathrm{CO_2}}$ (urban and rural,
-respectively). The profile RMSE changed little. The uncorrected A-band
-albedo underestimate was larger in absolute terms for rural, but smaller
-relative to its true albedo. The rural spectrum is brighter in the
-A-band but darker in the strong CO$_2$ band, so this comparison does not
-isolate the effect of A-band brightness.
+\paragraph{Early Round 1.2 comparisons.}
+All 44 published LUT-corrected fits passed and matched both other arms.
+The 39 noisy triplets are urban, clear, and SIF-off. Relative to the
+same members of Round 1.1, Round 1.2 shifted median paired retrieved
+pressure by $+0.0116$\,hPa, $X_{\mathrm{CO_2}}$ by $-0.0055$\,ppm,
+SIF by $-0.0043$ [$\mathrm{mW\,m^{-2}\,sr^{-1}\,nm^{-1}}$], and
+band-mean albedo by $+1.64\times10^{-6}$. These small differences show
+close agreement for the first clear-sky cases. Among the five noiseless
+triplets, only one has aerosol and SIF on. Its absolute column error
+was 0.101, 0.027, and 0.024\,ppm for the uncorrected, exact, and LUT
+arms, respectively. One control is not evidence of robustness to
+unrepresented aerosol or SIF. No Round 1.3 retrievals are included.
 
 In observation space, the Round 1.2 correction differs from the exact
 Round 1.1 correction by 0.014--0.022 detector standard deviations RMS

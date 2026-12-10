@@ -1,10 +1,130 @@
 # Running observations
 
+## Round 1: what each comparison tests
+
+| Arm | A-band observation correction | Interpretation |
+| --- | --- | --- |
+| Uncorrected | None | Reference retrieval using the elastic Rayleigh model. |
+| Round 1.1 | Forward-model the Raman discrepancy for the true 19-layer scene, with its actual aerosol and SIF. Subtract it from the original observation. | Matched-model reference. The corrected observation is the saved Rayleigh spectrum plus the original noise. |
+| Round 1.2 | Interpolate the precomputed aerosol-free, SIF-off LUT at the known geometry and true spectral A-band albedo. Subtract the result once, fixed across all 11 members. | Tests transfer of the LUT correction, then its resilience to aerosol or SIF not represented in the LUT. |
+| Round 1.3 | Apply the same LUT correction using the A-band albedo spectrum from that exact scene and member's passing uncorrected fit. Subtract once and refit. | On a common sample, 1.3 versus 1.2 tests the additional effect of using estimated rather than true albedo. No fallback to a scene-average or another member. |
+
+No arm forward-models Raman during retrieval. The elastic 19-layer
+model, all 37 state directions, priors, bounds, and detector weights are
+unchanged. The paired noise draws are preserved and the CO2 bands are not
+corrected. The fixed covariance does not propagate the extra uncertainty
+in the data-dependent Round 1.3 correction.
+
+With aerosol and SIF both off, 1.2 versus 1.1 measures the **full LUT
+transfer error**, not just interpolation error. The LUT uses a 12-layer
+AFGL atmosphere and older numerical settings. It also approximates a
+spectrally varying surface by evaluating a scalar-albedo LUT at the
+reflectance at each wavenumber, even though RRS couples wavenumbers.
+Here 1000 hPa, nadir and relative azimuth are exact nodes, while SZA is
+interpolated in its cosine. To isolate interpolation alone would require
+a direct calculation under the same LUT atmosphere and numerical settings
+at the target geometry and albedo. To evaluate the practical omission of
+aerosol, compare aerosol-on and clear SIF-off scenes at the same surface
+and true XCO2; the clear-sky LUT mismatch still remains. SIF-on introduces
+another omission. Both aerosol and signed SIF remain fitted, even though
+they are absent from the LUT. See the
+[correction workflow](/home/sanghavi/.codex/worktrees/suniti_RRS_XCO2/uni_vSmartMOM/RRS_XCO2/inversion/ROUND1_LUT_OBSERVATIONS.md)
+for the release checks.
+
+## Round 1: retrieval results, 2026-12-10 at 10:55 PST
+
+### Exact correction versus uncorrected
+
+The frozen inventory contains 754 passing uncorrected fits and 753 passing
+Round 1.1 fits: **683 noisy pairs and 70 noiseless controls**. One passing
+uncorrected fit has no published partner. No published fits were
+nonconverged, rejected by fit quality, or solver failures at this cutoff.
+Of 80 scenes, 68 are complete (20 urban, 20 rural, 19 desert, 9 forest);
+two more have partial results. Noisy counts by surface are 200 urban,
+200 rural, 191 desert, and 92 forest. Counts and medians describe the
+available pairs, not an equal-scene average, a confidence interval, or
+an operational performance estimate.
+
+| Quantity | Noisy median absolute error | Noisy improved | Noiseless median absolute error | Noiseless improved |
+| --- | ---: | ---: | ---: | ---: |
+| SIF at 757 nm [mW m^-2 sr^-1 nm^-1] | 0.201 to 0.040 | 635/683 | 0.223 to 0.0049 | 70/70 |
+| A-band mean albedo [$10^{-3}$] | 0.640 to 0.176 | 477/683 | 0.617 to 0.011 | 36/70 |
+| Surface pressure [hPa] | 0.199 to 0.189 | 356/683 | 0.061 to 0.035 | 43/70 |
+| Column XCO2 [ppm] | 0.174 to 0.154 | 399/683 | 0.075 to 0.019 | 60/70 |
+| Dry-air-weighted CO2 profile RMSE [ppm] | 1.041 to 1.014 | 373/683 | 0.536 to 0.454 | 50/70 |
+
+Arrows are uncorrected to Round 1.1. Error is retrieved minus truth;
+improvement means a strictly smaller absolute error, or smaller weighted
+RMSE for the 19-layer profile. $P_0$ is the uniform-in-wavenumber
+band mean. Whole-band albedo signs are evaluated at the band edges
+and at any interior stationary point of the difference of the two
+Legendre spectra. Noisy fits and noiseless controls are not pooled.
+
+**SIF.** Every available uncorrected fit overestimates SIF, including
+the SIF-on truth cases. Correction decreases all 753 estimates.
+The corrected signed medians are -0.0086 for noisy and -0.0049 for
+noiseless fits [mW m^-2 sr^-1 nm^-1]. A negative retrieval error
+does not imply that the observation correction over-subtracted Raman.
+
+**Albedo.** All 352 clear noisy pairs have negative uncorrected $P_0$
+errors, and correction lowers absolute error in 350. For aerosol-on,
+the median signed $P_0$ error instead goes from +0.000105 to +0.000287
+in 331 noisy pairs. Absolute error improves in 127/331; it does not
+improve in any of the 34 available noiseless aerosol-on pairs. The
+aggregate albedo improvement is therefore driven by the clear scenes.
+
+**Pressure and CO2.** Pressure shifts differ in sign by surface and
+scenario, and median absolute noisy error changes little. Clear-sky
+urban and rural show the opposite shifts documented below. For the
+331 noisy aerosol-on pairs, correction lowers column XCO2 in all pairs
+(median paired change -0.075 ppm) and improves absolute column error in
+217. The column error improves in all 34 noiseless aerosol-on controls
+(median absolute error 0.116 to 0.024 ppm). Profile RMSE improves in
+209/331 noisy aerosol-on pairs versus 164/352 clear pairs. The median
+paired profile RMSE shift is -0.104 ppm for aerosol-on and about
++0.001 ppm for clear. These shifts do not establish causal mediation
+between retrieved parameters.
+
+### First Round 1.2 fits
+
+All 44 published 1.2 fits pass and have matching uncorrected and 1.1
+fits. There are 39 noisy triplets in four clear, SIF-off urban scenes
+and five noiseless triplets: those four scenes plus the urban aerosol-on,
+SIF-on pilot 018. Both validation pilots passed. For the 39 noisy
+triplets, the median 1.2-minus-1.1 state differences are:
+
+| Quantity | Median paired difference [units] |
+| --- | ---: |
+| SIF at 757 nm [mW m^-2 sr^-1 nm^-1] | -0.00426 |
+| A-band mean albedo | +0.00000164 |
+| Surface pressure [hPa] | +0.0116 |
+| Column XCO2 [ppm] | -0.00552 |
+
+On that same clear-sky sample, the median absolute SIF error is
+0.216 uncorrected, 0.050 with 1.1, and 0.047 with 1.2
+[mW m^-2 sr^-1 nm^-1]. This establishes that 1.2 has a useful clear-sky
+baseline in these scenes; it does not demonstrate better SIF accuracy
+than 1.1 across surfaces. For the single noiseless aerosol-on, SIF-on
+pilot, column error is +0.101, +0.027, and +0.024 ppm and profile RMSE is
+0.335, 0.108, and 0.122 ppm for uncorrected, 1.1, and 1.2, respectively.
+There are no noisy aerosol-on 1.2 triplets yet. Round 1.3 has no
+published retrievals, so no claims are made about fitted-albedo
+correction.
+
+The [dated snapshot and refresh script](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/round1_results_2026-12-10_105457/)
+retain the exact fit ledger, scene coverage, matched errors, and statistics
+for all surface, aerosol, SIF, and noise groups. Subsequent summaries
+should use fresh dated snapshots and keep the within-scene/member
+matching and the separate reporting of fit failures. Do not broaden
+the aerosol or fitted-albedo conclusions until those matched results
+are available.
+
 ## Round 1: exact correction, 2026-12-09 at 14:05 PST
 
 Preliminary snapshot, not a completed campaign or an operational performance
 estimate. Only the uncorrected and exact-correction (Round 1.1) arms are
-represented. The imperfect corrections (1.2 and 1.3) have not run.
+represented in this early snapshot. The imperfect corrections (1.2 and
+1.3) had not yet run.
 
 ### Matched comparison
 
