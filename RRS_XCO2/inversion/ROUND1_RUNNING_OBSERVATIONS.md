@@ -190,6 +190,46 @@ response for other surfaces, geometries, or aerosol loadings.
 
 [Two-scene summary and exact pair inventory](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/aerosol_urban_016_017_2026-12-09_165755/)
 
+## Round 1: clear, SIF-off rural versus urban, 2026-12-09 at 17:47 PST
+
+The snapshot compares 24 matched passing pairs per surface: ten each
+at 395 and 397.5 ppm true XCO2, and four at 405 ppm. The 400 and
+402.5 ppm rural fits were not yet available. Within each scene and member,
+both retrieval arms use the same detector noise. Across surfaces, we
+balance the available member counts at each true XCO2, but the noise
+draws differ. The three noiseless controls per surface are separate.
+
+| Median signed error or profile metric | Urban | Rural |
+| --- | ---: | ---: |
+| SIF error at 757 nm [mW m^-2 sr^-1 nm^-1] | +0.220 to -0.006 | +0.290 to +0.011 |
+| Surface pressure error [hPa] | +0.055 to -0.066 | -0.062 to -0.030 |
+| Column XCO2 error [ppm] | -0.074 to -0.017 | -0.014 to -0.028 |
+| A-band mean albedo error | -0.000607 to +0.000015 | -0.000815 to -0.000020 |
+| CO2 profile RMSE [ppm] | 1.199 to 1.219 | 0.947 to 0.942 |
+
+Arrows are uncorrected to Round 1.1. Signed errors are retrieved minus
+truth. Profile RMSE is dry-air weighted across the 19 layers. The rural
+noiseless uncorrected SIF bias exceeds urban by about 0.052
+[mW m^-2 sr^-1 nm^-1] at each of the three shared XCO2 values.
+
+The pressure and column XCO2 shifts reverse between the surfaces.
+Correction lowers pressure and raises XCO2 in every urban noisy pair;
+it raises pressure and lowers XCO2 in every rural noisy pair. The same
+directions occur in the noiseless controls. The paired median shifts
+are -0.120 and +0.031 hPa for pressure and +0.057 and -0.014 ppm for
+column XCO2 (urban and rural, respectively). The CO2 profile RMSE
+changes little in either sample.
+
+The uncorrected median A-band albedo underestimate is larger in absolute
+terms for rural, but smaller relative to its true band-mean albedo
+(0.19% rural versus 0.22% urban). The absolute band-mean albedo error
+shrinks in 23 of 24 pairs per surface. The rural spectrum is brighter
+in the A-band ($P_0=0.432$ versus 0.272) but darker in the strong CO2
+band ($P_0=0.134$ versus 0.218). The pressure and CO2 shifts therefore
+cannot be attributed to A-band brightness alone from this comparison.
+
+[Paired snapshot and diagnostic script](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/clear_rural_urban_2026-12-09_174653/)
+
 ## Round 1.2: observation-space check, 2026-12-09
 
 Across all 80 truth scenes, the audited Round 1.2 candidate leaves
