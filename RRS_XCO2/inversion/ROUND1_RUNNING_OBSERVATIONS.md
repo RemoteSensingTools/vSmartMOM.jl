@@ -156,6 +156,40 @@ height is not a useful reference for comparing data sensitivity.
 
 [Snapshot, pair inventory, and diagnostic script](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/aerosol_urban_pairs_2026-12-09_151219/)
 
+## Round 1: noisy aerosol-on, SIF-on urban pairs, 2026-12-09 at 16:58 PST
+
+Scenes 016 and 017 now have all ten matched passing noisy pairs each.
+Both use the same urban surface, AOD$_{760}=0.28$, and true SIF of
+0.500 [mW m^-2 sr^-1 nm^-1] at 757 nm; their true columns are 395 and
+397.5 ppm, respectively. The noiseless member of each scene is held
+separate. This follow-up uses the same paired detector noise, retrieval
+configuration, and truth comparisons as the earlier snapshot.
+
+| Scene | Median SIF error at 757 nm [mW m^-2 sr^-1 nm^-1] | Median band-mean albedo error | Median CO2 profile RMSE [ppm] | Profiles improved |
+| --- | ---: | ---: | ---: | ---: |
+| 016 | +0.119 to -0.015 | -0.000251 to -0.000172 | 1.093 to 1.004 | 9/10 |
+| 017 | +0.143 to -0.003 | -0.000327 to -0.000175 | 1.079 to 0.892 | 7/10 |
+
+Arrows are uncorrected to Round 1.1. Signed errors are retrieved minus
+truth. The profile RMSE uses the 19 layer mixing ratios and the archived
+truth dry-air weights. Absolute column XCO2 error improves in seven of
+ten pairs in each scene, but its median is nearly unchanged in scene 017
+(0.2923 to 0.2927 ppm).
+
+All 20 uncorrected fits overestimate SIF. Correction lowers SIF and
+raises the A-band mean albedo $P_0$ in every pair. In Round 1.1, SIF is
+below truth in seven pairs for 016 and five for 017, while the median
+albedo error remains negative in both scenes. Albedo is above truth
+throughout the band in four corrected fits for 016 and three for 017.
+Both noiseless controls show SIF below truth together with albedo above
+truth throughout the band. Only four noisy pairs for 016 and one for
+017 show that joint pattern. The shifts are consistent in these two
+scenes, but the signs of the final errors are not. The profile improvement
+persists in most pairs in both scenes; neither result establishes the
+response for other surfaces, geometries, or aerosol loadings.
+
+[Two-scene summary and exact pair inventory](/home/sanghavi/data/XCO2_RRS_sensitivity/new/diagnostics/aerosol_urban_016_017_2026-12-09_165755/)
+
 ## Round 1.2: observation-space check, 2026-12-09
 
 Across all 80 truth scenes, the audited Round 1.2 candidate leaves
