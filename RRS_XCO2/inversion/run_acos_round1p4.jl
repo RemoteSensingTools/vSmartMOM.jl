@@ -30,37 +30,6 @@ function dispersion_prior(path, nominal, ops)
     return (; cov, bounds, sha256=L.digest(path))
 end
 
-function blinded_case(dir, manifest, release, sc)
-    scene = sc.reference.scene_id
-    row = only(filter(r -> r.scene == scene, manifest.scenes))
-    path = joinpath(dir,scene*".nc")
-    L.same(row.file == basename(path) && L.digest(path) == row.sha256 &&
-        row.original_obs_sha256 == sc.obs_sha256 == release.originals[scene].observations.sha256,
-        "blinded measurement checksum mismatch")
-    return NCDataset(path,"r") do ds
-        L.check_metadata(ds.attrib,(; scene_id=scene, observation_schema=manifest.schema,
-                                     original_obs_sha256=sc.obs_sha256, observation_complete=1))
-        # Reject hidden truth fields; the driver receives only the blind directory.
-        expected = Set(("wavelength_nominal_nm","band_index","member_index","random_seed_uint64",
-                        "Se_diagonal","measurement"))
-        L.same(Set(keys(ds)) == expected && ds["member_index"][:] == collect(L.MEMBERS),
-               "unexpected data in blind payload")
-        λ = Float64.(ds["wavelength_nominal_nm"][:])
-        band = Int.(ds["band_index"][:])
-        ranges = [UnitRange(extrema(findall(==(i),band))...) for i in 1:3]
-        y = Float64.(ds["measurement"][:,:])
-        var = Float64.(ds["Se_diagonal"][:])
-        specs = R.BAND_SPECS
-        L.same(λ == reduce(vcat,W.Instrument.synthetic_grid.(specs)) &&
-            reduce(vcat,collect.(ranges)) == collect(eachindex(λ)) &&
-            all(i -> all(==(i), band[ranges[i]]),1:3) &&
-            size(y)==size(sc.data.uncorr) && all(isfinite,y) && var==sc.data.var &&
-            y[last(ranges[1])+1:end,:]==sc.data.uncorr[last(ranges[1])+1:end,:],
-            "blinded observations changed detector, variances or CO2-band measurements")
-        (; y,var,ranges,nominal=λ[ranges[1]],sha256=row.sha256)
-    end
-end
-
 function stokes_tangents(setup,trial,ib)
     ν = setup.grids[ib]
     width = ib == 1 ? R.O2_WIDTH : R.CO2_WIDTH
@@ -254,7 +223,7 @@ function retrieval14(args)
                dispersion_prior_sha256=prior.sha256, lut_sha256=release.m.lut_sha256)
     function load_case(i)
         sc = R.scene_inputs(setup,i)
-        case = blinded_case(observations,manifest,release,sc)
+        case = W.blinded_case(observations,manifest,release,sc.reference.scene_id,sc.obs_sha256,sc.data)
         id = (; provenance(setup,sc)..., inputs..., blinded_obs_sha256=case.sha256)
         return sc,case,id
     end

@@ -44,7 +44,7 @@ end
 
 if !isempty(ARGS)
     @testset "Signed Round 1.3 closure and real six-column sensitivities" begin
-        release = L.open_release(only(ARGS))
+        release = L.open_release(first(ARGS))
         L.read_audit(release)
         stencil = L.lut_stencil(release.m.lut_file)
         for scene in ("acos19_001","acos19_018")
@@ -76,6 +76,25 @@ if !isempty(ARGS)
                 fd = (f(W.warped(λ,d+change)) - f(W.warped(λ,d-change)))/4e-6
                 @test relerr((live.dλ + ray(centers).dy[:,1]) .* W.dispersion_basis(λ)[:,j],fd) < 5e-4
             end
+        end
+    end
+end
+
+if length(ARGS) == 2
+    @testset "Production blinded observation loader, both pilot scenes" begin
+        release = L.open_release(ARGS[1])
+        dir = ARGS[2]
+        manifest = L.JSON3.read(read(joinpath(dir,"manifest.json")))
+        for scene in ("acos19_001","acos19_018")
+            path = joinpath(release.root,"observations_round1",scene*"_observations.nc")
+            base = L.NCDataset(path,"r") do ds
+                (; uncorr=Float64.(ds["measurement_uncorrected"][:,:]),var=Float64.(ds["Se_diagonal"][:]))
+            end
+            case = W.blinded_case(dir,manifest,release,scene,L.digest(path),base)
+            @test length(case.nominal) == 934
+            @test size(case.y) == (2742,11)
+            @test case.y[935:end,:] == base.uncorr[935:end,:]
+            @test !haskey(case,:d_nm)
         end
     end
 end

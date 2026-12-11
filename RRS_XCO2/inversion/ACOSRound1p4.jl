@@ -1,12 +1,42 @@
 module ACOSRound1p4
 
 using LinearAlgebra
+using NCDatasets
 include("ACOSRound1LUTRelease.jl")
 const Archive = ACOSRound1LUTRelease
 const Instrument = Archive.SyntheticOCO2
 const CENTER_NM = 765.0
 const HALFSPAN_NM = 7.0
 const DISPERSION_NAMES = ("o2a_offset_nm", "o2a_stretch_nm", "o2a_curvature_nm")
+
+function blinded_case(dir, manifest, release, scene, obs_sha256, baseline)
+    row = only(filter(r -> r.scene == scene, manifest.scenes))
+    path = joinpath(dir,scene*".nc")
+    Archive.same(row.file == basename(path) && Archive.digest(path) == row.sha256 &&
+        row.original_obs_sha256 == obs_sha256 == release.originals[scene].observations.sha256,
+        "blinded measurement checksum mismatch")
+    return NCDataset(path,"r") do ds
+        Archive.check_metadata(ds.attrib,(; scene_id=scene, observation_schema=manifest.schema,
+                                          original_obs_sha256=obs_sha256, observation_complete=1))
+        expected = Set(("wavelength_nominal_nm","band_index","member_index","random_seed_uint64",
+                        "Se_diagonal","measurement"))
+        Archive.same(Set(keys(ds)) == expected && ds["member_index"][:] == collect(Archive.MEMBERS),
+                     "unexpected data in blind payload")
+        λ = Float64.(ds["wavelength_nominal_nm"][:])
+        band = Int.(ds["band_index"][:])
+        ranges = [UnitRange(extrema(findall(==(i),band))...) for i in 1:3]
+        y = Float64.(ds["measurement"][:,:])
+        var = Float64.(ds["Se_diagonal"][:])
+        # BandSpec is nominally typed; use the same module for specs and grid construction.
+        nominal = reduce(vcat,Instrument.synthetic_grid.(Instrument.BAND_SPECS))
+        Archive.same(λ == nominal && reduce(vcat,collect.(ranges)) == collect(eachindex(λ)) &&
+            all(i -> all(==(i), band[ranges[i]]),1:3) &&
+            size(y)==size(baseline.uncorr) && all(isfinite,y) && var==baseline.var &&
+            y[last(ranges[1])+1:end,:]==baseline.uncorr[last(ranges[1])+1:end,:],
+            "blinded observations changed detector, variances or CO2-band measurements")
+        (; y,var,ranges,nominal=λ[ranges[1]],sha256=row.sha256)
+    end
+end
 
 struct OutsideDomain <: Exception
     reason::String
