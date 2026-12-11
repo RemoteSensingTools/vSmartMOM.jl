@@ -5,9 +5,9 @@ Round 1.1 subtracts the discrepancy in Eq.~(\ref{eq:correction})
 explicitly forward-modeled for the true synthetic scene, including its
 aerosol loading and SIF. The resulting observation is the scene's
 Rayleigh radiance plus the original noise. This is a matched-model
-reference, not a practical correction. None of the retrieval arms
-calls the Raman solver during the fit: they all use the same elastic
-19-layer forward model, state, priors, and measurement weights.
+reference, not a practical correction. Rounds 1.1--1.3 and their
+uncorrected control use the same elastic 19-layer forward model,
+state, priors, and measurement weights. No fit calls the Raman solver.
 
 Round 1.2 instead obtains the discrepancy from a precomputed
 aerosol-free, SIF-off lookup table (LUT). It uses the true spectral
@@ -44,3 +44,40 @@ the additional effect of using retrieved rather than true albedo.
 The measurement covariance is held fixed; it does not propagate the
 uncertainty in this observation-dependent correction. The paired
 noise realizations are used to examine that effect.
+
+\subsection{Round 1.4: wavelength registration in the forward model}
+We resample the saved noiseless A-band truth at
+$\lambda_{\mathrm{true},j}=\lambda_{\mathrm{nom},j}
+(1+0.004/765)$, with wavelengths in nanometres, before adding the
+original noise by detector index. This yields a 4\,pm (0.004\,nm)
+displacement at 765\,nm, about one-quarter of a detector sample.
+\citet[Fig.~10]{sun2017ocoils} reported variations in the in-flight
+OCO-2 A-band sampling locations of this magnitude. We use it as a
+flight-scale registration perturbation, not as the typical residual
+calibration error of a nadir sounding. In our four archived nadir
+orbits, the A-band preprocessor wavelength multipliers
+\citep{oco2dugv9} imply orbit-specific 95th percentiles of absolute
+displacement at 765\,nm of only 0.28--0.43\,pm, among the soundings
+with successful full-physics outcomes. We inject an affine scaling
+with no curvature rather than attributing a quadratic error to OCO-2.
+
+Both Round~1.4 arms fit the same warped measurements, the same 37
+physical state elements, and three A-band wavelength coefficients.
+Let $u_j=(\lambda_{\mathrm{nom},j}-765\,\mathrm{nm})/(7\,\mathrm{nm})$;
+the fitted displacement is $d_0+d_1u_j+d_2u_j^2$. All three
+coefficients start at zero, and the retrieval is not given the injected
+mapping. Their independent prior standard deviations are
+$(16,4,4)$\,pm, with trial limits at three standard deviations.
+The shift width follows the 0.4-FWHM convention used by ACOS
+\citep[Table~2]{odell2018acos}; the stretch and curvature widths
+are study choices, not flight calibration estimates. The same
+unchanged detector covariance is used in both arms, and the CO$_2$
+bands are unaltered.
+
+The corrected arm adds the clear-sky LUT discrepancy to the modeled
+Rayleigh radiance instead of subtracting it from the data. Each trial
+uses its current spectral albedo on the native LUT grid and the same
+trial detector centres and slit function for both terms. The paired
+Rayleigh-only arm also fits the wavelength coefficients. This
+comparison isolates the effect of the Raman correction from the
+effect of fitting the wavelength grid.

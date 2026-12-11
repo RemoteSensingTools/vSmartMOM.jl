@@ -76,10 +76,13 @@ function prepare(reference, design_path, destination)
         d = Float64.(row["d_nm"])
         length(d) == 3 && all(isfinite,d) || error("three finite centered coefficients required")
         origin = row["origin"]
-        origin in ("zero_control", "orbit_affine", "synthetic_stress") || error("unknown injection origin")
-        (origin != "orbit_affine" || iszero(d[3])) &&
+        origin in ("zero_control", "orbit_affine", "flight_scale_affine", "synthetic_stress") ||
+            error("unknown injection origin")
+        (!(origin in ("orbit_affine", "flight_scale_affine")) || iszero(d[3])) &&
             (origin != "zero_control" || all(iszero,d)) || error("injection contradicts its label")
-        for scene in row["scenes"]
+        scenes = row["scenes"] == "all" ? sort(collect(keys(release.originals))) : row["scenes"]
+        scenes isa AbstractVector || error("scenes must be a list or all")
+        for scene in scenes
             haskey(release.originals,scene) && !haskey(assigned,scene) || error("unknown or duplicate scene $scene")
             assigned[scene] = (; d, origin, source=String(row["source"]))
         end

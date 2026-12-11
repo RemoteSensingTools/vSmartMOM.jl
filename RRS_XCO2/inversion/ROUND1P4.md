@@ -21,10 +21,18 @@ fit program. Physical and spectral truth must only meet the fit products
 in analysis, except where the baseline experiment already uses physical
 truth in its priors.
 
-The software is staged; no production dispersion prior, bounds or scene
-injections are adopted. The checked-in two-scene injection file is a
-software validation fixture despite using archived synthetic spectra. It
-is **not** an instrument calibration or a production design.
+The author approved the primary 4 pm warp and shared dispersion prior on
+2026-12-11. The primary mapping is a pure scaling by `1 + 0.004/765`
+(4 pm at 765 nm, 3.96--4.04 pm across 758--772 nm), with zero injected
+curvature. It is a flight-scale registration perturbation motivated by
+Sun et al. (2017), Fig. 10, doi:10.5194/amt-10-939-2017, not a typical
+residual for the four nadir orbits. The orbits' A-band preprocessor
+dispersion multipliers give 95th percentiles of absolute displacement
+0.28--0.43 pm at 765 nm, among outcome-1 soundings. The shared independent
+prior widths are (16,4,4) pm with bounds +/-3 sigma. The offset width is
+0.4 FWHM (O'Dell et al., 2018, Table 2); the other widths are choices
+for this study, not calibration estimates. The two-scene test injection
+file remains software validation only and is not part of production.
 
 ## Forward and observation operators
 
@@ -93,13 +101,14 @@ affine reconstruction is roughly 1.1 [nm] RMS, with a nearly common
 quadratic component of about -440 [pm]. Neither that component nor a
 difference from a synthetic uniform grid is evidence of a true residual
 calibration warp. The empirical fitted-minus-prior differences are also
-not an independent measurement of calibration error. Use orbit-derived
-affine cases and label any nonzero curvature separately as synthetic
-stress unless further evidence supports it.
+not an independent measurement of calibration error. Orbit-scale cases
+and nonzero-curvature stress tests remain separate possible comparisons.
 
 ## Reproduction
 
-Start by setting the original signed Round 1 environment, then choose
+Use `round1p4_primary_injections.toml` and `round1p4_dispersion_prior.toml`
+for the approved primary case. Start by setting the original signed Round
+1 environment, then choose
 explicit, non-overlapping output paths. Use the separate OCORaman Julia
 environment (HDF5) only for the orbit audit.
 
@@ -114,6 +123,11 @@ julia --project="$ROUND1_OUT/env" summarize_acos_round1p4.jl "$OBS14" "$FIT14" c
 ```
 
 Both pilots can run on separate GPUs and publish disjoint reports. The
+pilot-only `launch_acos_round1p4_pilot.py` assigns the clear pilot (001)
+to Wurst and the aerosol-on pilot (018) to Curry, waiting for the first
+device on its host with a finished Round 1.3 predecessor and a free lock.
+It does not launch production.
+The
 fit command requires both passing, source-matched reports and checks
 their product hashes. Pilot member 11 is reused by the full fit.
 Fit products pin the Git commit, driver signature, blind observation

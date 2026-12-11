@@ -1,0 +1,8 @@
+schema = "acos19-round1p4-injections-v1"
+
+[[injection]]
+scenes = "all"
+# Pure scaling by 1 + 0.004/765. d1 = 0.004*7/765 in the centered basis.
+d_nm = [0.004, 0.00003660130718954248, 0.0]
+origin = "flight_scale_affine"
+source = "4 pm scale at 765 nm; compare Sun et al. (2017), Fig. 10, doi:10.5194/amt-10-939-2017. Not fit from the four nadir orbits."

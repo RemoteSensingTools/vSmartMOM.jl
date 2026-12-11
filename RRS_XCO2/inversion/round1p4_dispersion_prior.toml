@@ -1,0 +1,7 @@
+schema = "acos19-round1p4-dispersion-prior-v1"
+
+# Zero mean/initial state; independent from the injected grid and state block.
+# (16, 4, 4) pm standard deviations for the centered offset/stretch/curvature.
+covariance_nm2 = [[0.000256, 0.0, 0.0], [0.0, 0.000016, 0.0], [0.0, 0.0, 0.000016]]
+max_abs_nm = [0.048, 0.012, 0.012]
+rationale = "Approved 2026-12-11. Offset sigma is 0.4 times 0.040 nm FWHM (O'Dell et al. 2018, Table 2); stretch and curvature sigmas are 4 pm study choices, not calibration estimates. Diagonal and independent of the physical state; bounds are three sigmas."
