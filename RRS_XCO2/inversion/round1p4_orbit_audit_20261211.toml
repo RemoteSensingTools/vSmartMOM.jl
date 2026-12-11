@@ -1,0 +1,120 @@
+center_nm = 765.0
+halfspan_nm = 7.0
+curvature_calibration_available = false
+scheme = "l2-fitted-minus-prior-affine-v1"
+
+[orbits.Sahara]
+l1b_bytes = 753671894
+l2 = "Nadir_41856_Sahara.h5"
+quality_matched_soundings = 2409
+l2_bytes = 11061929505
+offset_stretch_correlation = 0.5403010755014548
+l1b = "oco2_L1bScND_41856a_220515_B11008r_220804213809.h5"
+spectral_samples_checked = 128
+
+    [orbits.Sahara.l2_wavelength_minus_raw_l1_rms_pm]
+    quantiles = [0.011613807543888889, 0.03364366461981724, 0.06793298676430606, 0.1370346649351723, 0.32493414653382285]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Sahara.l2_wavelength_minus_affine_fit_rms_pm]
+    quantiles = [1097.7329791783682, 1102.117167282279, 1106.8784290363924, 1111.0917456376612, 1117.3651541287772]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Sahara.stretch_pm]
+    quantiles = [-0.06706614779059539, -0.02534697028744315, 3.0877530088346816e-5, 0.024205116790909642, 0.061065670637772115]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Sahara.l2_wavelength_minus_affine_quadratic_pm]
+    quantiles = [-440.275548339938, -440.2573142044619, -440.2500038639146, -439.7304004335965, -439.0620310115446]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Sahara.offset_pm]
+    quantiles = [-0.18055568623371093, -0.07209467667872556, -0.014858870524800985, 0.046825144935620074, 0.18158573095477898]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+[orbits.Andes]
+l1b_bytes = 958884763
+l2 = "Nadir_45442_Andes.h5"
+quality_matched_soundings = 668
+l2_bytes = 6408728293
+offset_stretch_correlation = 0.6743527360999857
+l1b = "oco2_L1bScND_45442a_230116_B11008r_230209231005.h5"
+spectral_samples_checked = 128
+
+    [orbits.Andes.l2_wavelength_minus_raw_l1_rms_pm]
+    quantiles = [0.03427663914708981, 0.06660164656568503, 0.1303064798778188, 0.20810954625999684, 0.5145435077504569]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Andes.l2_wavelength_minus_affine_fit_rms_pm]
+    quantiles = [1098.623743648139, 1106.2182212658427, 1108.868529700616, 1114.7369056469222, 1120.639153942936]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Andes.stretch_pm]
+    quantiles = [-0.12821256081467225, -0.05778372574771762, -0.019484917190171203, 0.012370520857896139, 0.0659363086778164]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Andes.l2_wavelength_minus_affine_quadratic_pm]
+    quantiles = [-440.45100564681104, -440.2724349968374, -440.24737632731626, -439.74391847474686, -439.06075308032973]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Andes.offset_pm]
+    quantiles = [-0.11073418802859086, 0.022674597583348374, 0.0970503137741047, 0.1856600265818953, 0.38306926205048564]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+[orbits.TallVeg]
+l1b_bytes = 962072568
+l2 = "Nadir_37214_TallVeg.h5"
+quality_matched_soundings = 1513
+l2_bytes = 5575918631
+offset_stretch_correlation = 0.42457233685382567
+l1b = "oco2_L1bScND_37214a_210630_B11006r_220326081005.h5"
+spectral_samples_checked = 128
+
+    [orbits.TallVeg.l2_wavelength_minus_raw_l1_rms_pm]
+    quantiles = [0.01691329012095482, 0.03212960330437471, 0.059322792681718695, 0.12077020019268435, 0.29956598588794825]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.TallVeg.l2_wavelength_minus_affine_fit_rms_pm]
+    quantiles = [1099.9510385649412, 1106.3588214338506, 1109.6730431028693, 1115.045822519247, 1127.3773264824174]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.TallVeg.stretch_pm]
+    quantiles = [-0.11872222316573477, -0.03318332557189496, -0.009115562532469035, 0.012907658698102509, 0.04862462212082973]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.TallVeg.l2_wavelength_minus_affine_quadratic_pm]
+    quantiles = [-440.4523372565604, -440.27351995591334, -440.2483623406496, -440.0426681002236, -439.0614442506542]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.TallVeg.offset_pm]
+    quantiles = [-0.12177371348761565, 0.0032994637476211524, 0.035505122741607144, 0.07278476111462195, 0.23756147590056592]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+[orbits.Himalayas]
+l1b_bytes = 960206247
+l2 = "Nadir_42610_Himalayas.h5"
+quality_matched_soundings = 856
+l2_bytes = 3893251549
+offset_stretch_correlation = 0.5835855264053081
+l1b = "oco2_L1bScND_42610a_220706_B11008r_220831171738.h5"
+spectral_samples_checked = 128
+
+    [orbits.Himalayas.l2_wavelength_minus_raw_l1_rms_pm]
+    quantiles = [0.015792509277217016, 0.05573613044315824, 0.11161911731350375, 0.19058650357975254, 0.42609651902307777]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Himalayas.l2_wavelength_minus_affine_fit_rms_pm]
+    quantiles = [1097.7329791783677, 1103.5785633169185, 1106.8784290363928, 1112.0732470280416, 1117.3651541287777]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Himalayas.stretch_pm]
+    quantiles = [-0.08821771163330938, -0.028084168624209482, 0.0032840748850349044, 0.034297124638371645, 0.08556317661284617]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Himalayas.l2_wavelength_minus_affine_quadratic_pm]
+    quantiles = [-440.4521112141425, -440.26140160227385, -440.2486865558762, -439.7284116173213, -439.0598511499439]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+    [orbits.Himalayas.offset_pm]
+    quantiles = [-0.20747209750387063, -0.025378252129732944, 0.05165993047863812, 0.15267249078226455, 0.33758955162382764]
+    probabilities = [0.05, 0.25, 0.5, 0.75, 0.95]

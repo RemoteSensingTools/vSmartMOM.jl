@@ -1,0 +1,14 @@
+# Software validation only. Never use this file to define the production experiment.
+schema = "acos19-round1p4-injections-v1"
+
+[[injection]]
+scenes = ["acos19_001"]
+d_nm = [0.0, 0.0, 0.0]
+origin = "zero_control"
+source = "Exact zero-warp closure against archived Round 1"
+
+[[injection]]
+scenes = ["acos19_018"]
+d_nm = [0.005, -0.004, 0.003]
+origin = "synthetic_stress"
+source = "Previously disclosed wavelength-sync diagnostic, not calibrated to OCO-2"
