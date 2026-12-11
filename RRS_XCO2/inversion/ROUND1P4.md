@@ -147,3 +147,29 @@ errors, convergence, and posterior dispersion diagnostics. Also show the
 zero-injection result and preserve failures in the denominators. Do not
 compare warped Round 1.4 directly to an unwarped baseline as the primary
 estimate of correction benefit.
+
+## Float32 production qualification, 2026-12-11
+
+The author approved the full batch after the matched scene 018, member 11
+precision test. The gate compares the linearized and forward-only detector
+spectra by band, as RMS in detector-noise standard deviations. Use 0.03
+for Float32 and keep 0.005 for Float64. Log Float32 evaluations between
+0.005 and 0.03; an evaluation at or above its gate is still an explicit
+solver failure. This changes neither the optimizer rules nor which spectrum
+is fitted. The 40 directions, priors, bounds, noise, and LUT are unchanged.
+
+Both Float32 and Float64 arms converged. The Float32 maximum was 0.02020
+(Rayleigh control) and 0.01220 (Raman correction). The change in the
+inferred Raman effect between precisions was 0.00133 [ppm] for XCO2,
+0.00180 [hPa] for pressure, and 0.00032 [mW m^-2 sr^-1 nm^-1] for A757.
+This is one noiseless aerosol/SIF-on scene, not a batch-wide accuracy
+claim. The three weakest likelihood directions are primarily vertical
+CO2 structure; no singular directions were removed.
+
+`launch_acos_round1p4_batch.py` prepares a fresh output directory and
+validates the earlier clear pilot and matched precision evidence. Its four
+member-11 pilot products are hash-pinned links, keeping their original
+solver identity. The remaining 1,756 fits carry the new committed revision.
+Workers use Wurst for odd scenes and Curry for even scenes, GPU 0 for
+aerosol-on and GPU 1 for clear sky, with disjoint scenes and exclusive GPU
+locks. The launcher does not retry an unexpected solver failure silently.

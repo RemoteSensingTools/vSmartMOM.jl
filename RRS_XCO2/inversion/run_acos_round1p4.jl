@@ -9,6 +9,8 @@ using TOML
 const DISPERSION = (R.STATE_COUNT+1):(R.STATE_COUNT+3)
 const NAMES14 = [R.STATE_NAMES; collect(W.DISPERSION_NAMES)]
 const ARMS14 = ("warped_rayleigh", "round1p4")
+parity_gate14(::Type{Float32}) = 0.03
+parity_gate14(::Type{Float64}) = 0.005
 const SIGNATURE14 = bytes2hex(sha256(reduce(vcat, (read(joinpath(@__DIR__, f))
     for f in ("run_acos_round1p4.jl", "ACOSRound1p4.jl", "OptimalEstimation.jl", "ACOSRound1LUTRelease.jl",
               "instrument/SyntheticOCO2.jl")))))
@@ -79,8 +81,13 @@ function evaluate14(setup,sc,case,op,corr,prior,x,corrected)
             e = exact[ib].measurement
             K[r,1:R.STATE_COUNT] = R.process_stokes_jacobian(w,jac,μ,spec)
         end
-        norm((a-e) ./ sqrt.(case.var[r])) / sqrt(length(r)) < 0.005 ||
-            error("analytic and exact elastic forward evaluation disagree in band $ib")
+        parity = norm((a-e) ./ sqrt.(case.var[r])) / sqrt(length(r))
+        gate = parity_gate14(R.FT)
+        if R.FT == Float32 && 0.005 <= parity < gate
+            @info "Round 1.4 parity above the original limit" scene=sc.reference.scene_id band=spec.name parity gate
+        end
+        parity < gate ||
+            error("analytic and exact elastic forward evaluation disagree in band $ib (RMS=$parity, gate=$gate detector sigmas)")
         y[r] = e
     end
     return ForwardEvaluation(y,K,case.ranges)
@@ -124,6 +131,7 @@ function write14(path, sc, identity, arm, member, xa, Sa, case, result, history,
             ds.attrib["converged"] = Int32(result.converged)
             ds.attrib["fit_quality_ok"] = Int32(result.fit_quality_ok)
             ds.attrib["outcome"] = result.outcome
+            ds.attrib["band_reduced_chi_squared"] = result.final_band_chi_squared
             w = R.decoded_profile(R.PROFILE[],sc.reference.xco2_ppm).weights
             ds.attrib["xco2_ppm"] = dot(w,state[R.CO2])
             ds.attrib["xco2_truth_ppm"] = sc.reference.xco2_ppm
@@ -133,7 +141,7 @@ function write14(path, sc, identity, arm, member, xa, Sa, case, result, history,
     mv(tmp,path;force=false)
 end
 
-function fit14(setup,sc,case,op,corr,prior,identity,out,members)
+function fit14(setup,sc,case,op,corr,prior,identity,out,members; qualified=Dict())
     xa = [sc.xa; zeros(3)]
     Sa = zeros(length(xa),length(xa))
     Sa[1:R.STATE_COUNT,1:R.STATE_COUNT] = sc.Sa
@@ -147,9 +155,17 @@ function fit14(setup,sc,case,op,corr,prior,identity,out,members)
         for member in members
             scene = sc.reference.scene_id
             path = joinpath(out,arm,scene*"_member"*lpad(member,2,'0')*".nc")
+            key = (scene,arm,member)
+            if haskey(qualified,key)
+                L.digest(path) == qualified[key] || error("published pilot changed: $path")
+                @info "Reusing validated pilot" scene member arm
+                continue
+            end
             if isfile(path)
                 NCDataset(path,"r") do ds
                     require_provenance(ds.attrib,(; identity...,scene_id=scene,arm,member,retrieval_attempt_complete=1))
+                    isempty(ds.attrib["failure"]) || ds.attrib["out_of_domain_trial"] == 1 ||
+                        error("preserved unexpected failure; inspect before resuming: $path")
                 end
                 continue
             end
@@ -166,6 +182,7 @@ function fit14(setup,sc,case,op,corr,prior,identity,out,members)
                 @error "Round 1.4 fit did not finish" scene member arm exception=(err,catch_backtrace())
             end
             write14(path,sc,identity,arm,member,xa,Sa,case,result,history,failure,rejected)
+            @info "Published Round 1.4 attempt" scene member arm outcome=(result === nothing ? nothing : result.outcome) failure
             result === nothing && !rejected && error("recorded unexpected fit failure; refusing to continue")
         end
     end
@@ -185,6 +202,45 @@ function pilot14(setup,sc,case,op,corr,prior,identity,out,index)
     report = joinpath(out,"validation","pilot_$index.json")
     !isfile(report) && atomic_json(report,(; identity..., scene, passed,checks))
     passed || error("validation pilots did not pass: $report")
+end
+
+function qualified_pilots14(out,load_case,revision)
+    q = JSON3.read(read(joinpath(out,"qualification.json")))
+    require_provenance(q,(; schema="round1p4-float32-qualification-v1",production_commit=revision,
+        rt_precision=string(R.FT),parity_gate=parity_gate14(R.FT)))
+    R.FT == Float32 || error("the archived qualification is for Float32 only")
+    L.digest(q.comparison_path) == q.comparison_sha256 || error("precision comparison changed")
+    comparison = JSON3.read(read(q.comparison_path))
+    comparison.matched_inputs_verified || error("unmatched precision fits")
+    for fp in (:Float32,:Float64), arm in Symbol.(ARMS14)
+        st = comparison.statuses[fp][arm]
+        (st.converged && st.fit_quality_ok && isempty(st.gate_failed)) || error("unqualified precision fit")
+    end
+    keys_common = (:adapter_signature,:scene_plan_sha256,:obs_sha256,:aod_prior_sha256,
+        :co2_prior_sha256,:observation_manifest_sha256,:dispersion_prior_sha256,:lut_sha256,:blinded_obs_sha256)
+    hashes = Dict{Tuple{String,String,Int},String}()
+    for i in PILOTS
+        sc,_,id = load_case(i)
+        scene = sc.reference.scene_id
+        for arm in ARMS14
+            check = only(c for c in q.checks if c.scene == scene && c.arm == arm)
+            link = joinpath(out,arm,scene*"_member11.nc")
+            islink(link) && realpath(link) == realpath(check.path) ||
+                error("archived pilot must retain its original provenance")
+            L.digest(link) == check.sha256 || error("archived pilot changed: $link")
+            NCDataset(link,"r") do ds
+                require_provenance(ds.attrib,(; scene_id=scene,arm,member=11,retrieval_attempt_complete=1,
+                    round1p4_commit=q.tested_commit,round1p4_signature=q.tested_signature,
+                    converged=1,fit_quality_ok=1,failure=""))
+                require_provenance(ds.attrib,NamedTuple{keys_common}(map(k->id[k],keys_common)))
+                i == 18 && require_provenance(ds.attrib,(; rt_precision="Float32",parity_gate=parity_gate14(Float32)))
+            end
+            hashes[(scene,arm,11)] = check.sha256
+        end
+    end
+    length(q.checks) == length(hashes) || error("unexpected qualification entries")
+    @info "Round 1.4 qualification verified" original=q.tested_commit current=revision reused=length(hashes)
+    return hashes
 end
 
 function retrieval14(args)
@@ -218,16 +274,22 @@ function retrieval14(args)
     corr = W.Correction(L.lut_stencil(release.m.lut_file),extrema(anchor),analyzer)
     nominal = W.Instrument.synthetic_grid(W.Instrument.band_spec(:o2a))
     prior = dispersion_prior(priorpath,nominal,(op,corr.op))
+    qualification_path = joinpath(out,"qualification.json")
     inputs = (; round1p4_commit=revision, round1p4_signature=SIGNATURE14,
                observation_manifest_sha256=L.digest(manifest_path),
-               dispersion_prior_sha256=prior.sha256, lut_sha256=release.m.lut_sha256)
+               dispersion_prior_sha256=prior.sha256, lut_sha256=release.m.lut_sha256,
+               rt_precision=string(R.FT), parity_gate=parity_gate14(R.FT),
+               qualification_sha256=isfile(qualification_path) ? L.digest(qualification_path) : "")
     function load_case(i)
         sc = R.scene_inputs(setup,i)
         case = W.blinded_case(observations,manifest,release,sc.reference.scene_id,sc.obs_sha256,sc.data)
         id = (; provenance(setup,sc)..., inputs..., blinded_obs_sha256=case.sha256)
         return sc,case,id
     end
-    if mode == "fit"
+    qualified = Dict{Tuple{String,String,Int},String}()
+    if mode == "fit" && isfile(qualification_path)
+        qualified = qualified_pilots14(out,load_case,revision)
+    elseif mode == "fit"
         for i in PILOTS
             sc,_,identity = load_case(i)
             p = JSON3.read(read(joinpath(out,"validation","pilot_$i.json")))
@@ -245,7 +307,7 @@ function retrieval14(args)
         if mode == "pilot"
             pilot14(setup,sc,case,op,corr,prior,id,out,i)
         else
-            fit14(setup,sc,case,op,corr,prior,id,out,[11; collect(1:10)])
+            fit14(setup,sc,case,op,corr,prior,id,out,[11; collect(1:10)];qualified)
         end
     end
 end
